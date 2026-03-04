@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tactical Hello World</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div id="game-world">
+        <div id="muzzle-flash"></div>
+        
+        <div id="bullet-holes-container"></div>
+
+        <div class="ui-overlay">
+            <div class="target-display">
+                <h1 id="hello-text" data-glitch="HELLO WORLD">HELLO WORLD</h1>
+                <div class="status-line">SYSTEM STATUS: ENGAGED</div>
+            </div>
+
+            <div class="loadout-panel">
+                <h3>LOADOUT SELECT / LANGUAGE</h3>
+                <div class="btn-group">
+                    <button class="tactical-btn active" data-lang="en">ENG (M4A1)</button>
+                    <button class="tactical-btn" data-lang="zh">中文 (QBZ-95)</button>
+                    <button class="tactical-btn" data-lang="jp">日本語 (Type 89)</button>
+                    <button class="tactical-btn" data-lang="ru">РУС (AK-47)</button>
+                </div>
+            </div>
+        </div>
+
+        <div id="crosshair"></div>
+    </div>
+
+    <audio id="sfx-shot" src="shot.mp3" preload="auto"></audio>
+    <audio id="sfx-reload" src="reload.mp3" preload="auto"></audio>
+
+    <script src="script.js"></script>
+</body>
+</html>

@@ -1,0 +1,199 @@
+/* --- 全域設定與變數 --- */
+:root {
+    --primary-color: #e0e0e0;
+    --accent-color: #ff3300; /* 警示紅 */
+    --ui-bg: rgba(20, 20, 20, 0.85);
+    --grid-line: rgba(255, 255, 255, 0.1);
+}
+
+body, html {
+    margin: 0;
+    padding: 0;
+    height: 100%;
+    overflow: hidden;
+    background-color: #000;
+    font-family: 'Courier New', Courier, monospace; /* 使用等寬字體增加機械感 */
+    cursor: none; /* 隱藏預設滑鼠 */
+}
+
+/* --- 遊戲世界容器 --- */
+#game-world {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    /* 背景：模擬夜視鏡或戰術螢幕的網格與雜訊 */
+    background: 
+        linear-gradient(rgba(0,0,0,0.7), rgba(0,0,0,0.7)),
+        repeating-linear-gradient(0deg, var(--grid-line) 0px, var(--grid-line) 1px, transparent 1px, transparent 50px),
+        repeating-linear-gradient(90deg, var(--grid-line) 0px, var(--grid-line) 1px, transparent 1px, transparent 50px),
+        radial-gradient(circle at center, #333 0%, #000 100%);
+    background-size: 100% 100%, 100% 100%, 100% 100%, cover;
+}
+
+/* 射擊時的螢幕震動動畫 */
+.shake {
+    animation: shake-anim 0.2s cubic-bezier(.36,.07,.19,.97) both;
+}
+
+@keyframes shake-anim {
+    10%, 90% { transform: translate3d(-2px, -1px, 0); }
+    20%, 80% { transform: translate3d(3px, 2px, 0); }
+    30%, 50%, 70% { transform: translate3d(-5px, -3px, 0); }
+    40%, 60% { transform: translate3d(5px, 3px, 0); }
+}
+
+/* --- 槍口閃光 --- */
+#muzzle-flash {
+    position: absolute;
+    top: 0; left: 0; width: 100%; height: 100%;
+    background-color: rgba(255, 255, 200, 0.6);
+    opacity: 0;
+    pointer-events: none;
+    z-index: 20;
+}
+.flash-active {
+    animation: flash-anim 0.1s ease-out;
+}
+@keyframes flash-anim {
+    0% { opacity: 1; }
+    100% { opacity: 0; }
+}
+
+/* --- 自訂準心 --- */
+#crosshair {
+    position: fixed;
+    width: 40px;
+    height: 40px;
+    pointer-events: none; /* 讓點擊事件穿透準心 */
+    z-index: 100;
+    transform: translate(-50%, -50%);
+}
+/* 使用 CSS 繪製簡易準心十字 */
+#crosshair::before, #crosshair::after {
+    content: '';
+    position: absolute;
+    background-color: var(--accent-color);
+    box-shadow: 0 0 5px var(--accent-color);
+}
+#crosshair::before { top: 50%; left: 0; width: 100%; height: 2px; margin-top: -1px; }
+#crosshair::after { left: 50%; top: 0; height: 100%; width: 2px; margin-left: -1px; }
+
+
+/* --- 彈孔樣式 --- */
+.bullet-hole {
+    position: absolute;
+    width: 20px;
+    height: 20px;
+    background: radial-gradient(circle at center, #111 40%, #333 60%, #222 100%);
+    border-radius: 50%;
+    box-shadow: 
+        inset 2px 2px 5px rgba(0,0,0,0.8),
+        0 0 2px 1px rgba(255,255,255,0.2); /* 邊緣破裂感 */
+    transform: translate(-50%, -50%);
+    z-index: 5;
+    pointer-events: none;
+}
+
+/* --- UI 介面 --- */
+.ui-overlay {
+    position: absolute;
+    top: 0; left: 0; width: 100%; height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 30px;
+    box-sizing: border-box;
+    z-index: 30;
+    pointer-events: none; /* 讓 UI 背景不阻擋射擊 */
+}
+
+.target-display {
+    text-align: center;
+    margin-top: 10vh;
+    pointer-events: auto;
+}
+
+#hello-text {
+    color: var(--primary-color);
+    font-size: 5rem;
+    margin: 0;
+    text-shadow: 0 0 10px var(--primary-color);
+    position: relative;
+    letter-spacing: 5px;
+}
+/* 文字故障效果 (Glitch Effect) */
+#hello-text::before, #hello-text::after {
+    content: attr(data-glitch);
+    position: absolute;
+    top: 0; left: 0; width: 100%; height: 100%;
+    background: rgba(0,0,0,0.5);
+    opacity: 0.8;
+}
+#hello-text::before {
+    color: cyan; z-index: -1; animation: glitch 0.3s cubic-bezier(.25,.46,.45,.94) both infinite;
+}
+#hello-text::after {
+    color: red; z-index: -2; animation: glitch 0.3s cubic-bezier(.25,.46,.45,.94) reverse both infinite;
+}
+@keyframes glitch {
+    0% { transform: translate(0); }
+    20% { transform: translate(-3px, 3px); }
+    40% { transform: translate(-3px, -3px); }
+    60% { transform: translate(3px, 3px); }
+    80% { transform: translate(3px, -3px); }
+    100% { transform: translate(0); }
+}
+
+.status-line {
+    color: var(--accent-color);
+    font-size: 1.2rem;
+    margin-top: 10px;
+    border-top: 2px solid var(--accent-color);
+    display: inline-block;
+    padding-top: 5px;
+}
+
+/* --- 戰術按鈕面板 --- */
+.loadout-panel {
+    background: var(--ui-bg);
+    padding: 20px;
+    border: 2px solid var(--primary-color);
+    max-width: 500px;
+    pointer-events: auto; /* 讓按鈕可以被點擊 */
+    align-self: flex-start;
+}
+.loadout-panel h3 {
+    color: var(--accent-color);
+    margin-top: 0;
+    border-bottom: 1px dashed var(--primary-color);
+}
+
+.tactical-btn {
+    background: transparent;
+    border: 2px solid var(--primary-color);
+    color: var(--primary-color);
+    padding: 10px 20px;
+    margin-right: 10px;
+    margin-bottom: 10px;
+    font-family: inherit;
+    font-size: 1rem;
+    cursor: pointer;
+    transition: all 0.2s;
+    position: relative;
+    overflow: hidden;
+}
+
+.tactical-btn::before {
+    content: '';
+    position: absolute;
+    top: 0; left: -100%; width: 100%; height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent);
+    transition: 0.5s;
+}
+.tactical-btn:hover::before { left: 100%; }
+.tactical-btn:hover, .tactical-btn.active {
+    background: var(--accent-color);
+    border-color: var(--accent-color);
+    color: #000;
+    box-shadow: 0 0 15px var(--accent-color);
+}
